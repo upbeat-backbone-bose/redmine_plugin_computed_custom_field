@@ -32,10 +32,12 @@ class ConvertCustomFieldsMigrationTest < ComputedCustomFieldTestCase
 
   def legacy_field(formula:, output_format:)
     field = IssueCustomField.create(name: 'legacy', field_format: 'string', is_for_all: true)
-    # The 'computed' format no longer exists, so the field cannot be saved
-    # through the model any more; write the legacy row directly.
-    field.update_columns(field_format: 'computed',
-                         format_store: { formula: formula, output_format: output_format }.to_yaml)
+    # Populate the store through the model so the column coder runs, then force
+    # the legacy format directly: the 'computed' format no longer exists, so
+    # the field cannot be saved with it any more.
+    field.format_store = {formula: formula, output_format: output_format}
+    assert field.save(validate: false), field.errors.full_messages.join(', ')
+    field.update_columns(field_format: 'computed')
     field
   end
 end
