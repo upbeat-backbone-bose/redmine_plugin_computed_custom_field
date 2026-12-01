@@ -40,8 +40,8 @@ module MethodsHelper
   end
 
   def computed_field(format, attributes = {})
-    params = attributes.merge(name: format, is_computed: true,
-                              field_format: format, is_for_all: true)
+    params = {name: format, is_computed: true,
+              field_format: format, is_for_all: true}.merge(attributes)
     field = IssueCustomField.create params
     field.trackers << Tracker.first if field.is_a? IssueCustomField
     field
