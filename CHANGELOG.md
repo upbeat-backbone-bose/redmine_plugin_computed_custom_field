@@ -19,6 +19,10 @@
   supported Redmine branches (7.0, 6.1, 6.0 and 5.1) on matching Ruby
   versions. The previous configuration targeted the retired `ubuntu-20.04`
   runner image and failed on every matrix entry.
+- CI also runs the plugin UI (system) tests with headless Chrome on every
+  supported branch. They were only ever executed by the retired Travis
+  configuration, so the view, the JavaScript that enables the formula fields
+  and the read-only handling of computed fields are now covered again.
 - README compatibility matrix and installation instructions now point at this
   repository.
 
