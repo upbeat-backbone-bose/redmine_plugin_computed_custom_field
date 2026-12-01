@@ -48,7 +48,9 @@ class ComputedCustomFieldTest < UI_TEST_CASE_CLASS
     page.fill_in('Name', with: 'Computed')
     is_computed_element.click
     page.fill_in('Formula', with: formula)
-    click_button 'Save'
+    # A new custom field is submitted with button_create, an existing one with
+    # button_save.
+    click_button 'Create'
     assert page.has_text?('Successful creation')
 
     visit edit_custom_field_path(CustomField.last)
@@ -62,11 +64,17 @@ class ComputedCustomFieldTest < UI_TEST_CASE_CLASS
     visit new_custom_field_path type: 'IssueCustomField'
 
     is_computed_element.click
-    if Redmine::VERSION.to_s > '2.6'
-      available_cfs_element.double_click
-      assert_equal 'cfs[6]', formula_element.value
-    end
-    assert_equal IssueCustomField.all.size, page.all('#available_cfs option').size
+    options = page.all('#available_cfs option')
+    assert_equal IssueCustomField.all.size, options.size
+    assert options.any?, 'expected at least one available custom field'
+
+    # Double clicking the select appends the selected options to the formula.
+    # Which option ends up selected depends on the Redmine fixtures, so the
+    # expected value is taken from the rendered list instead of being
+    # hardcoded.
+    expected = "cfs[#{options.first.value}]"
+    available_cfs_element.double_click
+    assert_equal expected, formula_element.value
   end
 
   private
