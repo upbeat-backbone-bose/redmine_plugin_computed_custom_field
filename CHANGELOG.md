@@ -23,6 +23,25 @@
   repository.
 
 ### Fixed
+- The plugin could not be loaded on Redmine versions that do not eager load
+  the plugin, which is every test and development environment. Redmine adds
+  the plugin's `lib` directory to `Rails.autoloaders.main`, so the patch
+  modules are Zeitwerk managed files with a pending autoload. The
+  `unless defined?(...)` guards that were supposed to prevent a double load
+  evaluated to true for those pending autoloads and therefore skipped the
+  module definitions, which made the plugin abort with
+  `uninitialized constant ComputedCustomField::ModelPatch`. The modules are
+  now defined unconditionally and the side effects that attach them to the
+  Redmine models moved into `ComputedCustomField.patch_models`, which is
+  called from the plugin initializer and therefore re-applied after every
+  code reload.
+- `init.rb` uses `require` instead of `require_dependency`. The latter is
+  deprecated since Rails 7.1, is scheduled for removal in Rails 9, and warns
+  on every call under Redmine 6.1 and 7.0.
+- A formula that could not be evaluated was silently accepted. The validation
+  error was appended to the array returned by `ActiveModel::Errors#[]`, which
+  is a throwaway array since Rails 6.1, so the error was lost. The error is
+  now added through `ActiveModel::Errors#add`.
 - The `20170205204732_convert_custom_fields` migration no longer builds its
   `UPDATE` statement by string interpolation; `field_format` is now quoted by
   ActiveRecord instead of being pasted into SQL.

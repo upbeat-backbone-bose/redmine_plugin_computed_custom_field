@@ -6,10 +6,9 @@ module ComputedCustomField
 
   # Applies the plugin's patches to the Redmine models and helpers.
   #
-  # This is called from the `to_prepare` hook configured in init.rb rather
-  # than at file load time, so that the patches are re-applied after every
-  # code reload. Every patch is guarded, therefore calling this method more
-  # than once is harmless.
+  # Every patch is guarded, therefore calling this method more than once is
+  # harmless. It is called from the plugin initializer, which Redmine re-runs
+  # after every code reload.
   def self.patch_models
     patched_models.each do |model|
       next if model.ancestors.include?(ComputedCustomField::ModelPatch)
@@ -20,6 +19,7 @@ module ComputedCustomField
     prepend_to_issue
     include_in_custom_field
     include_in_custom_fields_helper
+    register_hook
   end
 
   def self.prepend_to_issue
@@ -38,5 +38,11 @@ module ComputedCustomField
     return if CustomFieldsHelper.ancestors.include?(ComputedCustomField::CustomFieldsHelperPatch)
 
     CustomFieldsHelper.send :include, ComputedCustomField::CustomFieldsHelperPatch
+  end
+
+  # Loads the hook listener. Its class body registers the listener with
+  # Redmine's hook system, which only happens once the class is loaded.
+  def self.register_hook
+    ComputedCustomField::Hooks
   end
 end

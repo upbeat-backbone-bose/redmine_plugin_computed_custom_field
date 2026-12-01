@@ -6,7 +6,10 @@ module ComputedCustomField
       define_validate_record_method(object)
       object.validate_record record
     rescue Exception => e
-      record.errors[:formula] << e.message
+      # ActiveModel::Errors#[] returns a throwaway array since Rails 6.1, so
+      # the error has to be added through the API instead of being appended to
+      # the result of #[].
+      record.errors.add(:formula, e.message)
     end
 
     private
