@@ -6,7 +6,3 @@ module ComputedCustomField
     end
   end
 end
-
-unless Issue.included_modules.include?(ComputedCustomField::IssuePatch)
-  Issue.prepend ComputedCustomField::IssuePatch
-end
