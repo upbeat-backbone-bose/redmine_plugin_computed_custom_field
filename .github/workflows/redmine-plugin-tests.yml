@@ -77,3 +77,23 @@ jobs:
       - name: Run unit tests
         working-directory: ${{ env.REDMINE_PATH }}
         run: bundle exec rake redmine:plugins:test:units NAME=$PLUGIN_NAME
+
+      # Chrome and ChromeDriver are preinstalled on the GitHub Actions runner
+      # images. Selenium Manager picks the matching chromedriver.
+      - name: Display Chrome version
+        run: google-chrome --version
+
+      - name: Run UI tests
+        working-directory: ${{ env.REDMINE_PATH }}
+        env:
+          # Chrome cannot use its sandbox inside a container.
+          GOOGLE_CHROME_OPTS_ARGS: headless,disable-gpu,no-sandbox,disable-dev-shm-usage
+        run: bundle exec rake redmine:plugins:test:ui NAME=$PLUGIN_NAME
+
+      - name: Upload UI test screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-screenshots-${{ matrix.redmine }}
+          path: ${{ env.REDMINE_PATH }}/tmp/screenshots
+          if-no-files-found: ignore
