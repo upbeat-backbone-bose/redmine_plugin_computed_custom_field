@@ -68,13 +68,13 @@ class ComputedCustomFieldTest < UI_TEST_CASE_CLASS
     assert_equal IssueCustomField.all.size, options.size
     assert options.any?, 'expected at least one available custom field'
 
-    # Double clicking the select appends the selected options to the formula.
-    # Which option ends up selected depends on the Redmine fixtures, so the
-    # expected value is taken from the rendered list instead of being
-    # hardcoded.
-    expected = "cfs[#{options.first.value}]"
+    # Double clicking the select appends the selected option to the formula.
+    # Which row the pointer lands on depends on the fixture data and on the
+    # height of the box, so only the shape of the inserted value and the fact
+    # that it refers to one of the offered custom fields are asserted.
     available_cfs_element.double_click
-    assert_equal expected, formula_element.value
+    assert_match(/\Acfs\[\d+\]\z/, formula_element.value)
+    assert_includes options.map(&:value), formula_element.value[/\d+/]
   end
 
   private
