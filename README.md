@@ -4,7 +4,7 @@ see also
 
 ## ComputedCustomField plugin for Redmine
 
-[![Build Status](https://travis-ci.org/annikoff/redmine_plugin_computed_custom_field.svg?branch=master)](https://travis-ci.org/annikoff/redmine_plugin_computed_custom_field)
+[![CI](https://github.com/upbeat-backbone-bose/redmine_plugin_computed_custom_field/actions/workflows/redmine-plugin-tests.yml/badge.svg)](https://github.com/upbeat-backbone-bose/redmine_plugin_computed_custom_field/actions/workflows/redmine-plugin-tests.yml)
 [![Code Climate](https://codeclimate.com/github/annikoff/redmine_plugin_computed_custom_field/badges/gpa.svg)](https://codeclimate.com/github/annikoff/redmine_plugin_computed_custom_field)
 
 ### Description:
@@ -39,10 +39,10 @@ If you need to upgrade from older versions, please check out migration section.
 Clone from GitHub
 ```sh
 # Latest version
-git clone https://github.com/annikoff/redmine_plugin_computed_custom_field.git computed_custom_field
+git clone https://github.com/upbeat-backbone-bose/redmine_plugin_computed_custom_field.git computed_custom_field
 ```
 
-Or download [ZIP-archive](https://github.com/annikoff/redmine_plugin_computed_custom_field/archive/master.zip) and extract it into "computed_custom_field" directory.
+Or download [ZIP-archive](https://github.com/upbeat-backbone-bose/redmine_plugin_computed_custom_field/archive/master.zip) and extract it into "computed_custom_field" directory.
 
 Run migrations
 ```sh
@@ -57,7 +57,21 @@ rake redmine:plugins:migrate
 
 ### Compatibility
 
-The plugins supports the following Redmine versions: 6.1.x, 6.0.x, 5.0.x, 4.0.x, 3.4.x, 3.3.x, 3.2.x, 3.1.x, 3.0.x, 2.6.x, 2.5.x.
+The plugin is tested against the Redmine branches that still receive upstream security fixes:
+
+| Redmine | Supported | Notes |
+| ------- | --------- | ----- |
+| 7.0.x   | yes       | Rails 8.1, Ruby >= 3.2 |
+| 6.1.x   | yes       | Rails 7.2, Ruby >= 3.2 |
+| 6.0.x   | yes       | Rails 7.2, Ruby >= 3.1 |
+| 5.1.x   | best effort | End of life upstream |
+| <= 4.2  | no        | End of life upstream, no upstream security fixes |
+
+Older Redmine releases (5.0.x and below) may still work, but they are no longer built in CI: the runtimes they require (Ruby 1.9.3 / 2.1 / 2.2) cannot be installed on currently supported CI images, and their Rails versions carry known, unpatchable vulnerabilities.
+
+### Security
+
+A formula is Ruby code that is evaluated by the Redmine process. Only Redmine administrators can write one, but a formula is re-evaluated on every save of an affected record, so it must not block or allocate unbounded resources. See [SECURITY.md](SECURITY.md) for the full trust model and for how to report a vulnerability.
 
 ### Examples:
 ```ruby

@@ -5,21 +5,18 @@ else
 end
 
 class ConvertCustomFields < ComputedCustomFieldMigration
+  OUTPUT_FORMAT_ALIASES = { 'integer' => 'int', 'percentage' => 'float' }.freeze
+
   def up
     fields = CustomField.where(field_format: 'computed')
     fields.each do |field|
       field.update_attribute(:formula, field.format_store[:formula])
-      format = case field.format_store[:output_format]
-               when 'integer'
-                 'int'
-               when 'percentage'
-                 'float'
-               else
-                 field.format_store[:output_format]
-               end
-      sql = "UPDATE #{CustomField.table_name} SET "
-      sql << "is_computed = '1', field_format = '#{format}' WHERE id = #{field.id}"
-      ActiveRecord::Base.connection.execute(sql)
+      format = OUTPUT_FORMAT_ALIASES.fetch(field.format_store[:output_format].to_s,
+                                           field.format_store[:output_format].to_s)
+      # The previous implementation built the statement by string
+      # interpolation, which made `field_format` an injection point. Let
+      # ActiveRecord quote the values instead.
+      CustomField.where(id: field.id).update_all(is_computed: true, field_format: format)
     end
   end
 end

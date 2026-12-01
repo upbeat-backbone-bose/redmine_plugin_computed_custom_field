@@ -1,0 +1,23 @@
+version: 2
+
+updates:
+  # The plugin itself ships no gems of its own: every runtime dependency comes
+  # from the host Redmine installation. Only the GitHub Actions used by CI are
+  # versioned inside this repository, so this is the only ecosystem to track.
+  #
+  # The `bundler` ecosystem is deliberately NOT enabled. Historically this repo
+  # carried `test/gemfile_locks/<redmine-version>/Gemfile.lock` snapshots of
+  # EOL Redmine dependency trees (Rails 3.2 / 4.2 / 5.2). Dependabot scanned
+  # them as if they were this project's dependencies and reported ~1300
+  # unfixable advisories for gems that were never shipped by the plugin.
+  # Those snapshots were only consumed by the retired Travis CI configuration
+  # and have been removed. See SECURITY.md for details.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"

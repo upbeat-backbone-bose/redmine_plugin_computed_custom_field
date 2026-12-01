@@ -1,5 +1,32 @@
 # Change Log
 
+## [1.0.8](https://github.com/upbeat-backbone-bose/redmine_plugin_computed_custom_field/releases/tag/v1.0.8) - 2026-12-01
+### Added
+- `SECURITY.md` describing the formula trust model, the supported Redmine
+  branches and how to report a vulnerability.
+- `.github/dependabot.yml` so that Dependabot tracks the GitHub Actions used
+  by CI instead of scanning the repository for gems it does not ship.
+
+### Changed
+- Removed the retired Travis CI configuration (`.travis.yml`).
+- Removed `test/gemfile_locks/`: those `Gemfile.lock` files were snapshots of
+  the dependency trees of end-of-life Redmine releases (Rails 3.2 / 4.2 / 5.2)
+  used only by Travis CI. Dependabot treated them as this project's own
+  dependencies and reported 1334 advisories that could not be fixed, because
+  the affected Rails versions are end of life. The plugin ships no gems of its
+  own, so it no longer commits a dependency tree it does not own.
+- CI now runs on `ubuntu-24.04` with `actions/checkout@v7` and tests the
+  supported Redmine branches (7.0, 6.1, 6.0 and 5.1) on matching Ruby
+  versions. The previous configuration targeted the retired `ubuntu-20.04`
+  runner image and failed on every matrix entry.
+- README compatibility matrix and installation instructions now point at this
+  repository.
+
+### Fixed
+- The `20170205204732_convert_custom_fields` migration no longer builds its
+  `UPDATE` statement by string interpolation; `field_format` is now quoted by
+  ActiveRecord instead of being pasted into SQL.
+
 ## [1.0.7](https://github.com/annikoff/redmine_plugin_computed_custom_field/releases/tag/v1.0.7) - 2019-01-13
 ### Added
 - Redmine 4.0.x support.

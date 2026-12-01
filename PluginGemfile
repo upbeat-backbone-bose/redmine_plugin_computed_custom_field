@@ -1,0 +1,4 @@
+# The plugin ships no gems of its own: every runtime dependency comes from the
+# host Redmine installation. This file exists because Redmine's own Gemfile
+# evaluates `plugins/*/{Gemfile,PluginGemfile}`, and it is intentionally kept
+# free of dependencies.

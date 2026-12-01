@@ -1,9 +1,9 @@
 Redmine::Plugin.register :computed_custom_field do
   name 'Computed custom field'
   author 'Yakov Annikov'
-  url 'https://github.com/annikoff/redmine_plugin_computed_custom_field'
-  description ''
-  version '1.0.7'
+  url 'https://github.com/upbeat-backbone-bose/redmine_plugin_computed_custom_field'
+  description 'Custom fields whose value is computed from a formula.'
+  version '1.0.8'
   settings default: {}
 end
 
