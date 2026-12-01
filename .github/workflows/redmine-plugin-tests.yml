@@ -78,6 +78,10 @@ jobs:
         working-directory: ${{ env.REDMINE_PATH }}
         run: bundle exec rake redmine:plugins:test:units NAME=$PLUGIN_NAME
 
+      - name: Run integration tests
+        working-directory: ${{ env.REDMINE_PATH }}
+        run: bundle exec rake redmine:plugins:test:integration NAME=$PLUGIN_NAME
+
       # Chrome and ChromeDriver are preinstalled on the GitHub Actions runner
       # images. Selenium Manager picks the matching chromedriver.
       - name: Display Chrome version

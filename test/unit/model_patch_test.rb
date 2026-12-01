@@ -88,4 +88,51 @@ class ModelPatchTest < ComputedCustomFieldTestCase
     issue.save
     assert_equal 'http://example.com/', issue.custom_field_value(field.id)
   end
+
+  # A computed field starts with an empty formula, which must not break saving.
+  def test_blank_formula_does_not_raise
+    string_field = field_with_string_format
+    int_field = field_with_int_format
+    string_field.update_attribute(:formula, '')
+    int_field.update_attribute(:formula, '')
+
+    assert issue.save, issue.errors.full_messages.join(', ')
+    assert_equal '', issue.custom_field_value(string_field.id)
+    assert_equal '0', issue.custom_field_value(int_field.id)
+  end
+
+  def test_formula_with_unknown_custom_field_id_is_reported_on_save
+    field = field_with_int_format
+    field.update_attribute(:formula, '1 + cfs[999999]')
+
+    exception = assert_raise ActiveRecord::RecordInvalid do
+      issue.save!
+    end
+    assert_match(/Error while formula computing/, exception.message)
+  end
+
+  # A formula may build on the value of another computed field of the same
+  # object. The fields are evaluated in one pass, in custom field order.
+  def test_computed_field_may_depend_on_another_computed_field
+    first = computed_field('int', name: 'chain base')
+    first.update_attribute(:formula, 'id * 2')
+    second = computed_field('int', name: 'chain derived')
+    second.update_attribute(:formula, "cfs[#{first.id}] + 1")
+
+    assert issue.save, issue.errors.full_messages.join(', ')
+
+    base = issue.custom_field_value(first.id).to_i
+    assert_equal base, issue.id * 2
+    assert_equal (base + 1).to_s, issue.custom_field_value(second.id)
+  end
+
+  # ModelPatch is included into six other models besides Issue.
+  def test_project_computation
+    field = ProjectCustomField.create(name: 'computed identifier', is_computed: true,
+                                      field_format: 'string', is_for_all: true)
+    field.update_attribute(:formula, 'identifier')
+
+    assert project.save, project.errors.full_messages.join(', ')
+    assert_equal 'ecookbook', project.custom_field_value(field.id)
+  end
 end

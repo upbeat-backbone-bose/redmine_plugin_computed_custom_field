@@ -49,6 +49,17 @@
 - The `20170205204732_convert_custom_fields` migration no longer builds its
   `UPDATE` statement by string interpolation; `field_format` is now quoted by
   ActiveRecord instead of being pasted into SQL.
+- The `20170205204732_convert_custom_fields` migration no longer aborts when it
+  actually converts something. The legacy `computed` field format does not
+  exist any more, so `CustomField#format` returns nil and the `before_save`
+  callback that calls `format.before_custom_field_save` raised
+  `NoMethodError`. The rows are now written with `update_columns`, which also
+  keeps the migration away from model callbacks and validations.
+- Added regression tests for the patch wiring (idempotency, read-only
+  attributes), the formula validator (syntax errors, unknown `cfs[]` ids), the
+  available custom fields list (HTML escaping, scoping), the conversion
+  migration, chained computed fields and a second patched model. Added
+  integration tests asserting that only an administrator can write a formula.
 
 ## [1.0.7](https://github.com/annikoff/redmine_plugin_computed_custom_field/releases/tag/v1.0.7) - 2019-01-13
 ### Added
